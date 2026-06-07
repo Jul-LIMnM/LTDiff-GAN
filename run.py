@@ -1,0 +1,279 @@
+import numpy as np
+import os
+import torch
+import ltgan
+import matplotlib.pyplot as plt
+from metrics.discriminative_metrics import discriminative_score_metrics
+from metrics.predictive_metrics import predictive_score_metrics
+from metrics.visualization_metrics import visualization
+from metrics.statistical_metrics import compute_fid, compute_mmd, compute_wasserstein, compute_acf_difference
+
+
+def train(opt, ori_data):
+    # Model Setting
+    model = ltgan.LTGAN(opt, ori_data)
+    per_print_num = max(1, int(opt.embedder_iterations / max(1, opt.print_times)))
+    # 1. Embedding network training
+    print('Start Embedding Network Training')
+    for i in range(opt.embedder_iterations):
+        model.gen_real_batch()
+        model.batch_forward()
+        model.train_embedder()
+        if i % per_print_num == 0:
+            print('step: ' + str(i) + '/' + str(opt.embedder_iterations) +
+                  ', e_loss: ' + str(np.round(float(np.sqrt(model.E_loss_T0.item())), 4)))
+    print('Finish Embedding Network Training')
+    model.update_latent_stats()
+    model.freeze_embedder_recovery()
+
+    joint_iterations = opt.joint_iterations
+
+    # 2. Joint Training
+    print('Start Joint Training')
+    per_print_num = max(1, int(joint_iterations / max(1, opt.print_times)))
+    for i in range(joint_iterations):
+        # Generator training (twice more than discriminator training)
+        for kk in range(opt.multiplier):
+            model.gen_batch()
+            # train_generator recomputes the synthetic path from H_t and keeps
+            # Embedder/Recovery frozen while still backpropagating to Generator.
+            model.train_generator()
+        # Discriminator training
+        model.gen_batch()
+        model.train_discriminator()
+        # Print multiple checkpoints
+        if i % per_print_num == 0:
+            print('step: ' + str(i) + '/' + str(joint_iterations) +
+                  ', d_loss: ' + str(np.round(model.D_loss.item(), 4)) +
+                  ', g_loss: ' + str(np.round(model.G_loss.item(), 4)) +
+                  ', g_diff: ' + str(np.round(model.G_loss_diff.item(), 4)) +
+                  ', g_adv: ' + str(np.round(model.G_loss_adv.item(), 4)) +
+                  ', g_latent: ' + str(np.round(model.G_loss_latent.item(), 4)) +
+                  ', g_temporal: ' + str(np.round(model.G_loss_temporal.item(), 4)) +
+                  ', g_corr: ' + str(np.round(model.G_loss_corr.item(), 4)))
+    print('Finish Joint Training')
+
+    # Save trained networks
+    model.save_trained_networks()
+    plot_losses(model.losses, opt.output_dir)
+
+def plot_losses(losses, output_dir):
+    """绘制并保存所有损失曲线"""
+    # 创建输出目录（如果不存在）
+    os.makedirs(output_dir, exist_ok=True)
+
+    # 1. 嵌入网络训练阶段损失
+    plt.figure(figsize=(10, 4))
+    plt.plot(losses['embedding'], label='Embedding Loss (Reconstruction)')
+    plt.xlabel('Iteration')
+    plt.ylabel('Loss')
+    plt.title('Embedding Network Training Loss')
+    plt.legend()
+    plt.savefig(os.path.join(output_dir, 'embedding_loss.png'))
+    plt.close()
+
+    # 2. 生成器损失（联合训练阶段）
+    plt.figure(figsize=(10, 4))
+    plt.plot(losses['generator'], label='Generator Loss')
+    plt.xlabel('Iteration')
+    plt.ylabel('Loss')
+    plt.title('Generator Loss (Joint Training)')
+    plt.legend()
+    plt.savefig(os.path.join(output_dir, 'generator_loss.png'))
+    plt.close()
+
+    # 3. 判别器损失
+    plt.figure(figsize=(10, 4))
+    plt.plot(losses['discriminator'], label='Discriminator Loss')
+    plt.xlabel('Iteration')
+    plt.ylabel('Loss')
+    plt.title('Discriminator Loss (Joint Training)')
+    plt.legend()
+    plt.savefig(os.path.join(output_dir, 'discriminator_loss.png'))
+    plt.close()
+
+    generator_component_plots = [
+        ('generator_diff', 'Generator Diffusion Loss', 'Generator Diffusion Loss (Joint Training)', 'generator_diff_loss.png'),
+        ('generator_adv', 'Generator Adversarial Loss', 'Generator Adversarial Loss (Joint Training)', 'generator_adv_loss.png'),
+        ('generator_latent', 'Generator Latent Loss', 'Generator Latent Loss (Joint Training)', 'generator_latent_loss.png'),
+        ('generator_temporal', 'Generator Temporal Loss', 'Generator Temporal Loss (Joint Training)', 'generator_temporal_loss.png'),
+        ('generator_corr', 'Generator Correlation Loss', 'Generator Correlation Loss (Joint Training)', 'generator_corr_loss.png'),
+    ]
+
+    for key, label, title, filename in generator_component_plots:
+        if not losses.get(key):
+            continue
+        plt.figure(figsize=(10, 4))
+        plt.plot(losses[key], label=label)
+        plt.xlabel('Iteration')
+        plt.ylabel('Loss')
+        plt.title(title)
+        plt.legend()
+        plt.savefig(os.path.join(output_dir, filename))
+        plt.close()
+
+def write_metrics_to_file(output_dir, metric_results):
+    """Write metric results to a text file in output_dir."""
+    os.makedirs(output_dir, exist_ok=True)
+    file_path = os.path.join(output_dir, 'metric_results.txt')
+    summary_metrics = [
+        'discriminative',
+        'predictive',
+        'FID',
+        'MMD',
+        'Wasserstein',
+        'ACF_Diff',
+    ]
+    embedding_metrics = ['FID_embedding', 'MMD_embedding']
+
+    def format_value(value):
+        if isinstance(value, (int, float, np.floating)):
+            return f"{value:.4f}"
+        return str(value)
+
+    with open(file_path, 'w', encoding='utf-8') as f:
+        f.write("Metric Summary\n")
+        f.write(f"{'Metric':<16} {'Mean':>12} {'Min':>12} {'Std':>12}\n")
+        f.write(f"{'-' * 16} {'-' * 12} {'-' * 12} {'-' * 12}\n")
+        for metric in summary_metrics:
+            values = [
+                format_value(metric_results.get(f'{metric}_{stat}', ''))
+                for stat in ('mean', 'min', 'std')
+            ]
+            f.write(f"{metric:<16} {values[0]:>12} {values[1]:>12} {values[2]:>12}\n")
+
+        f.write("\nEmbedding Metrics\n")
+        f.write(f"{'Metric':<16} {'Value':>12}\n")
+        f.write(f"{'-' * 16} {'-' * 12}\n")
+        for metric in embedding_metrics:
+            if metric in metric_results:
+                f.write(f"{metric:<16} {format_value(metric_results[metric]):>12}\n")
+
+
+def assert_finite_generated_data(generated_data, metric_iteration):
+    """Fail fast when generation diverges instead of masking invalid samples."""
+    finite_mask = np.isfinite(generated_data)
+    if finite_mask.all():
+        return
+
+    nonfinite_count = int(generated_data.size - finite_mask.sum())
+    nan_count = int(np.isnan(generated_data).sum())
+    posinf_count = int(np.isposinf(generated_data).sum())
+    neginf_count = int(np.isneginf(generated_data).sum())
+    raise ValueError(
+        "Generated data contains non-finite values at metric iteration "
+        f"{metric_iteration}: total={nonfinite_count}, nan={nan_count}, "
+        f"+inf={posinf_count}, -inf={neginf_count}, shape={generated_data.shape}. "
+        "Abort metrics instead of replacing values; diffusion sampling likely diverged."
+    )
+
+
+def test(opt, ori_data):
+
+    print('Start Testing')
+    # Model Setting
+    model = ltgan.LTGAN(opt, ori_data)
+    model.load_trained_networks()
+    metric_iterations = max(1, opt.metric_iteration)
+
+    # Synthetic data generation
+    if opt.synth_size != 0:
+        synth_size = opt.synth_size
+    else:
+        synth_size = len(ori_data)
+
+    def generate_synthetic_list(metric_iteration):
+        generated_data = model.gen_synth_data(synth_size)
+        generated_data = generated_data.cpu().detach().numpy()
+        assert_finite_generated_data(generated_data, metric_iteration)
+        gen_data = list()
+        for i in range(synth_size):
+            temp = generated_data[i, :opt.seq_len, :]
+            gen_data.append(temp)
+        return gen_data
+
+    # Performance metrics
+    metric_results = dict()
+
+    def add_metric_summary(prefix, values):
+        values = np.asarray(values, dtype=float)
+        metric_results[f'{prefix}_mean'] = float(np.nanmean(values))
+        metric_results[f'{prefix}_min'] = float(np.nanmin(values))
+        metric_results[f'{prefix}_std'] = float(np.nanstd(values))
+
+    real_data = np.array(ori_data)
+    gen_data = None
+    visualization_gen_data = None
+    best_discriminative_score = None
+    best_discriminative_iteration = None
+    discriminative_scores = []
+    predictive_scores = []
+    fid_scores = []
+    mmd_scores = []
+    wasserstein_scores = []
+    acf_scores = []
+
+    print(f"Start Metric Computation with {metric_iterations} synthetic batches")
+    for i in range(metric_iterations):
+        print('metric generation iteration: ', i)
+        iter_gen_data = generate_synthetic_list(i)
+        if gen_data is None:
+            gen_data = iter_gen_data
+            visualization_gen_data = iter_gen_data
+
+        fake_data = np.array(iter_gen_data)
+        if not opt.only_visualize_metric:
+            discriminative_score = discriminative_score_metrics(ori_data, iter_gen_data)
+            discriminative_scores.append(discriminative_score)
+            if best_discriminative_score is None or discriminative_score < best_discriminative_score:
+                best_discriminative_score = discriminative_score
+                best_discriminative_iteration = i
+                visualization_gen_data = iter_gen_data
+            predictive_scores.append(predictive_score_metrics(ori_data, iter_gen_data))
+        fid_scores.append(compute_fid(real_data, fake_data))
+        mmd_scores.append(compute_mmd(real_data, fake_data))
+        wasserstein_scores.append(compute_wasserstein(real_data, fake_data))
+        acf_scores.append(compute_acf_difference(real_data, fake_data))
+    print('Finish Synthetic Data Generation')
+    if discriminative_scores:
+        add_metric_summary('discriminative', discriminative_scores)
+        print("Discriminative mean/min/std:", metric_results['discriminative_mean'], metric_results['discriminative_min'], metric_results['discriminative_std'])
+    if predictive_scores:
+        add_metric_summary('predictive', predictive_scores)
+        print("Predictive mean/min/std:", metric_results['predictive_mean'], metric_results['predictive_min'], metric_results['predictive_std'])
+
+    add_metric_summary('FID', fid_scores)
+    add_metric_summary('MMD', mmd_scores)
+    add_metric_summary('Wasserstein', wasserstein_scores)
+    add_metric_summary('ACF_Diff', acf_scores)
+    print("FID mean/min/std:", metric_results['FID_mean'], metric_results['FID_min'], metric_results['FID_std'])
+    print("MMD mean/min/std:", metric_results['MMD_mean'], metric_results['MMD_min'], metric_results['MMD_std'])
+    print("Wasserstein mean/min/std:", metric_results['Wasserstein_mean'], metric_results['Wasserstein_min'], metric_results['Wasserstein_std'])
+    print("ACF Difference mean/min/std:", metric_results['ACF_Diff_mean'], metric_results['ACF_Diff_min'], metric_results['ACF_Diff_std'])
+    fake_data = np.array(gen_data)
+    with torch.no_grad():
+        real_tensor = torch.tensor(real_data).float().to(model.device)
+        fake_tensor = torch.tensor(fake_data).float().to(model.device)
+        H_real = model.embedder(real_tensor).cpu().numpy()
+        H_fake = model.embedder(fake_tensor).cpu().numpy()
+    fid_score = compute_fid(H_real, H_fake)
+    mmd_score = compute_mmd(H_real, H_fake)
+    metric_results['FID_embedding'] = fid_score
+    metric_results['MMD_embedding'] = mmd_score
+    print("FID_embedding:", fid_score)
+    print("MMD_embedding:", mmd_score)
+
+    # 4. Visualization (PCA and tSNE)
+    if best_discriminative_iteration is not None:
+        print(
+            "Visualization uses metric generation iteration "
+            f"{best_discriminative_iteration} with lowest discriminative_score: "
+            f"{best_discriminative_score}"
+        )
+    else:
+        print("Visualization uses the first generated batch because discriminative_score was not computed.")
+    visualization(ori_data, visualization_gen_data, 'pca', opt.output_dir)
+    visualization(ori_data, visualization_gen_data, 'tsne', opt.output_dir)
+    # Print discriminative and predictive scores
+    print(metric_results)
+    write_metrics_to_file(opt.output_dir, metric_results)
