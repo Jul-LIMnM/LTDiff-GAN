@@ -1,0 +1,15 @@
+Metric Summary
+Metric                   Mean          Min          Std
+---------------- ------------ ------------ ------------
+discriminative                                         
+predictive                                             
+FID                   17.4842      17.4842       0.0000
+MMD                    0.2046       0.2046       0.0000
+Wasserstein            0.1284       0.1284       0.0000
+ACF_Diff               1.2482       1.2482       0.0000
+
+Embedding Metrics
+Metric                  Value
+---------------- ------------
+FID_embedding       1323.6631
+MMD_embedding          0.0013

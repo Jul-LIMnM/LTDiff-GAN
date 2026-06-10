@@ -9,6 +9,98 @@ from metrics.visualization_metrics import visualization
 from metrics.statistical_metrics import compute_fid, compute_mmd, compute_wasserstein, compute_acf_difference
 
 
+def load_feature_names(opt, dim):
+    """Read feature names from the source CSV header when available."""
+    filename = 'stock_data.csv' if opt.data_name == 'stock' else 'data.csv'
+    file_path = os.path.join(opt.data_dir, filename)
+    fallback = [f'feature_{i + 1:02d}' for i in range(dim)]
+    encodings = ['utf-8-sig', 'gb18030', 'gbk', 'latin1']
+
+    for encoding in encodings:
+        try:
+            with open(file_path, 'r', encoding=encoding) as f:
+                header = f.readline().strip()
+            names = [name.strip() for name in header.split(',')]
+            if len(names) == dim and all(names):
+                return names
+            return fallback
+        except UnicodeDecodeError:
+            continue
+        except OSError:
+            return fallback
+
+    return fallback
+
+
+def safe_plot_filename(name, index):
+    safe_name = ''.join(
+        char if char.isalnum() or char in ('-', '_') else '_'
+        for char in str(name)
+    ).strip('_')
+    if not safe_name:
+        safe_name = f'feature_{index + 1:02d}'
+    return f'feature_curve_{index + 1:02d}_{safe_name}.png'
+
+
+def plot_feature_comparison_curves(ori_data, generated_data, output_dir, feature_names=None):
+    """Plot one original-vs-synthetic curve per feature.
+
+    The data loader shuffles windows, so the plotted curve is the mean
+    trajectory over all windows rather than an arbitrary sample pair.
+    """
+    real_data = np.asarray(ori_data, dtype=float)
+    fake_data = np.asarray(generated_data, dtype=float)
+    if real_data.ndim != 3 or fake_data.ndim != 3:
+        raise ValueError(
+            "Feature comparison curves expect 3D arrays shaped "
+            "[samples, seq_len, features]."
+        )
+    if real_data.shape[1:] != fake_data.shape[1:]:
+        raise ValueError(
+            "Real and synthetic data must share [seq_len, features] shape: "
+            f"real={real_data.shape}, synthetic={fake_data.shape}."
+        )
+
+    curve_dir = os.path.join(output_dir, 'feature_curves')
+    os.makedirs(curve_dir, exist_ok=True)
+
+    seq_len, dim = real_data.shape[1], real_data.shape[2]
+    if feature_names is None or len(feature_names) != dim:
+        feature_names = [f'feature_{i + 1:02d}' for i in range(dim)]
+
+    real_mean = real_data.mean(axis=0)
+    fake_mean = fake_data.mean(axis=0)
+    x_axis = np.arange(seq_len)
+
+    for dim_idx, feature_name in enumerate(feature_names):
+        plt.figure(figsize=(8, 3))
+        plt.plot(
+            x_axis,
+            real_mean[:, dim_idx],
+            label='Original',
+            color='#4DB6AC',
+            linewidth=1.6,
+        )
+        plt.plot(
+            x_axis,
+            fake_mean[:, dim_idx],
+            label='Synthetic',
+            color='#B57BD2',
+            linestyle='--',
+            linewidth=1.4,
+        )
+        plt.title(str(feature_name))
+        plt.xlabel('Time step')
+        plt.ylabel('Normalized value')
+        plt.grid(alpha=0.25, linewidth=0.5)
+        plt.legend(loc='best', frameon=True, fontsize=8)
+        plt.tight_layout()
+        plt.savefig(os.path.join(curve_dir, safe_plot_filename(feature_name, dim_idx)), dpi=300)
+        plt.close()
+
+    print(f"Saved feature comparison curves to {curve_dir}")
+
+
 def train(opt, ori_data):
     # Model Setting
     model = ltgan.LTGAN(opt, ori_data)
@@ -272,6 +364,8 @@ def test(opt, ori_data):
         )
     else:
         print("Visualization uses the first generated batch because discriminative_score was not computed.")
+    feature_names = load_feature_names(opt, real_data.shape[2])
+    plot_feature_comparison_curves(ori_data, visualization_gen_data, opt.output_dir, feature_names)
     visualization(ori_data, visualization_gen_data, 'pca', opt.output_dir)
     visualization(ori_data, visualization_gen_data, 'tsne', opt.output_dir)
     # Print discriminative and predictive scores

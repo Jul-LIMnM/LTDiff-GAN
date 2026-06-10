@@ -35,6 +35,7 @@ class LTGAN:
         self.para['seq_len'] = self.opt.seq_len
         self.para['diffusion_steps'] = self.opt.diffusion_steps
         self.para['sampling_steps'] = self.opt.sampling_steps
+        self.para['clip_latent_sampling'] = getattr(self.opt, 'clip_latent_sampling', False)
         self.para['d_model'] = self.opt.hidden_dim
         self.para['n_heads'] = self.opt.n_heads
         self.para['d_ff'] = self.opt.d_ff

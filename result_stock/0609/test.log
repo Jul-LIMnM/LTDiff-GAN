@@ -1,0 +1,92 @@
+cuda:0
+=== 模型参数 ===
+seq_len: 48
+hidden_dim: 32
+dropout: 0.15
+er_lr: 0.0001
+g_lr: 5e-05
+d_lr: 1e-05
+g_lr_warmup_steps: -1
+g_min_lr_ratio: 0.05
+embedder_iterations: 7000
+joint_iterations: 16000
+multiplier: 2
+batch_size: 64
+grad_clip: 1.0
+seed: 42
+nhid: 48
+levels_ER: 3
+kernel_size: 3
+er_attn_heads: 4
+er_ffn_multiplier: 2
+g_num_layer: 4
+g_hidden_dim: 128
+nhead: 4
+diffusion_steps: 500
+sampling_steps: 120
+adv_sampling_steps: 6
+latent_norm_eps: 1e-06
+g_diff_weight: 1.0
+g_latent_weight: 0.35
+g_adv_weight: 0.02
+g_temporal_weight: 0.1
+g_corr_weight: 0.02
+n_heads: 4
+d_layers: 2
+d_ff: 128
+d_update_threshold: 0.8
+d_real_label: 0.85
+d_fake_label: 0.0
+g_target_label: 0.85
+use_spectral_norm: True
+factor: 1
+stock dataset is ready.
+Start Embedding Network Training
+step: 0/7000, e_loss: 0.4396
+step: 700/7000, e_loss: 0.0277
+step: 1400/7000, e_loss: 0.0203
+step: 2100/7000, e_loss: 0.0204
+step: 2800/7000, e_loss: 0.0167
+step: 3500/7000, e_loss: 0.0125
+step: 4200/7000, e_loss: 0.0117
+step: 4900/7000, e_loss: 0.0102
+step: 5600/7000, e_loss: 0.0093
+step: 6300/7000, e_loss: 0.0081
+Finish Embedding Network Training
+Start Joint Training
+step: 0/16000, d_loss: 1.456, g_loss: 52536.0547, g_diff: 327.1264, g_adv: 1535.0303, g_latent: 93474.7969, g_temporal: 194620.4688, g_corr: 0.1657
+step: 1600/16000, d_loss: 0.7818, g_loss: 191.1227, g_diff: 20.3516, g_adv: 1.1923, g_latent: 338.1022, g_temporal: 524.0839, g_corr: 0.1529
+step: 3200/16000, d_loss: 0.7652, g_loss: 73.2313, g_diff: 13.9669, g_adv: 1.2026, g_latent: 118.42, g_temporal: 177.8964, g_corr: 0.187
+step: 4800/16000, d_loss: 0.7623, g_loss: 59.096, g_diff: 12.9416, g_adv: 1.2092, g_latent: 92.2658, g_temporal: 138.3386, g_corr: 0.165
+step: 6400/16000, d_loss: 0.7675, g_loss: 48.4198, g_diff: 12.7782, g_adv: 1.2025, g_latent: 71.461, g_temporal: 106.026, g_corr: 0.1828
+step: 8000/16000, d_loss: 0.7804, g_loss: 47.2385, g_diff: 10.8933, g_adv: 1.2084, g_latent: 72.9541, g_temporal: 107.8359, g_corr: 0.1748
+step: 9600/16000, d_loss: 0.7625, g_loss: 44.71, g_diff: 10.7245, g_adv: 1.2091, g_latent: 68.0058, g_temporal: 101.5608, g_corr: 0.1611
+step: 11200/16000, d_loss: 0.7724, g_loss: 42.3009, g_diff: 10.411, g_adv: 1.2157, g_latent: 64.0443, g_temporal: 94.465, g_corr: 0.1776
+step: 12800/16000, d_loss: 0.7763, g_loss: 42.4368, g_diff: 11.0764, g_adv: 1.2183, g_latent: 62.9884, g_temporal: 92.8642, g_corr: 0.1822
+step: 14400/16000, d_loss: 0.7745, g_loss: 39.9687, g_diff: 10.9926, g_adv: 1.2091, g_latent: 57.9356, g_temporal: 86.7109, g_corr: 0.1695
+Finish Joint Training
+Saving trained networks
+Done.
+Start Testing
+Loading trained networks
+Done.
+Start Metric Computation with 10 synthetic batches
+metric generation iteration:  0
+sampling loop time step:   0%|          | 0/120 [00:00<?, ?it/s]sampling loop time step:   2%|▏         | 2/120 [00:00<00:08, 14.22it/s]sampling loop time step:   4%|▍         | 5/120 [00:00<00:06, 17.70it/s]sampling loop time step:   6%|▌         | 7/120 [00:00<00:06, 17.97it/s]sampling loop time step:   8%|▊         | 10/120 [00:00<00:05, 18.97it/s]sampling loop time step:  11%|█         | 13/120 [00:00<00:05, 19.67it/s]sampling loop time step:  13%|█▎        | 16/120 [00:00<00:05, 19.92it/s]sampling loop time step:  15%|█▌        | 18/120 [00:00<00:05, 19.55it/s]sampling loop time step:  17%|█▋        | 20/120 [00:01<00:05, 19.35it/s]sampling loop time step:  19%|█▉        | 23/120 [00:01<00:04, 19.81it/s]sampling loop time step:  21%|██        | 25/120 [00:01<00:04, 19.76it/s]sampling loop time step:  22%|██▎       | 27/120 [00:01<00:04, 19.79it/s]sampling loop time step:  24%|██▍       | 29/120 [00:01<00:04, 19.58it/s]sampling loop time step:  26%|██▌       | 31/120 [00:01<00:04, 19.48it/s]sampling loop time step:  28%|██▊       | 34/120 [00:01<00:04, 19.77it/s]sampling loop time step:  31%|███       | 37/120 [00:01<00:04, 20.04it/s]sampling loop time step:  32%|███▎      | 39/120 [00:02<00:04, 19.84it/s]sampling loop time step:  34%|███▍      | 41/120 [00:02<00:04, 19.39it/s]sampling loop time step:  36%|███▌      | 43/120 [00:02<00:04, 19.19it/s]sampling loop time step:  38%|███▊      | 45/120 [00:02<00:03, 19.26it/s]sampling loop time step:  40%|████      | 48/120 [00:02<00:03, 19.55it/s]sampling loop time step:  42%|████▏     | 50/120 [00:02<00:03, 19.40it/s]sampling loop time step:  43%|████▎     | 52/120 [00:02<00:03, 18.88it/s]sampling loop time step:  45%|████▌     | 54/120 [00:02<00:03, 18.93it/s]sampling loop time step:  48%|████▊     | 57/120 [00:02<00:03, 19.28it/s]sampling loop time step:  50%|█████     | 60/120 [00:03<00:03, 19.30it/s]sampling loop time step:  52%|█████▏    | 62/120 [00:03<00:03, 18.93it/s]sampling loop time step:  53%|█████▎    | 64/120 [00:03<00:02, 19.05it/s]sampling loop time step:  55%|█████▌    | 66/120 [00:03<00:02, 19.25it/s]sampling loop time step:  57%|█████▋    | 68/120 [00:03<00:02, 19.35it/s]sampling loop time step:  58%|█████▊    | 70/120 [00:03<00:02, 19.30it/s]sampling loop time step:  60%|██████    | 72/120 [00:03<00:02, 18.97it/s]sampling loop time step:  62%|██████▏   | 74/120 [00:03<00:02, 18.98it/s]sampling loop time step:  63%|██████▎   | 76/120 [00:03<00:02, 19.02it/s]sampling loop time step:  65%|██████▌   | 78/120 [00:04<00:02, 19.15it/s]sampling loop time step:  67%|██████▋   | 80/120 [00:04<00:02, 19.35it/s]sampling loop time step:  68%|██████▊   | 82/120 [00:04<00:01, 19.13it/s]sampling loop time step:  70%|███████   | 84/120 [00:04<00:01, 18.62it/s]sampling loop time step:  72%|███████▏  | 86/120 [00:04<00:01, 18.89it/s]sampling loop time step:  73%|███████▎  | 88/120 [00:04<00:01, 19.02it/s]sampling loop time step:  75%|███████▌  | 90/120 [00:04<00:01, 19.24it/s]sampling loop time step:  77%|███████▋  | 92/120 [00:04<00:01, 19.07it/s]sampling loop time step:  78%|███████▊  | 94/120 [00:04<00:01, 18.80it/s]sampling loop time step:  80%|████████  | 96/120 [00:05<00:01, 18.75it/s]sampling loop time step:  82%|████████▏ | 98/120 [00:05<00:01, 19.02it/s]sampling loop time step:  83%|████████▎ | 100/120 [00:05<00:01, 19.23it/s]sampling loop time step:  85%|████████▌ | 102/120 [00:05<00:00, 19.21it/s]sampling loop time step:  87%|████████▋ | 104/120 [00:05<00:00, 18.97it/s]sampling loop time step:  88%|████████▊ | 106/120 [00:05<00:00, 18.74it/s]sampling loop time step:  90%|█████████ | 108/120 [00:05<00:00, 19.08it/s]sampling loop time step:  92%|█████████▏| 110/120 [00:05<00:00, 19.29it/s]sampling loop time step:  93%|█████████▎| 112/120 [00:05<00:00, 19.30it/s]sampling loop time step:  95%|█████████▌| 114/120 [00:05<00:00, 18.93it/s]sampling loop time step:  97%|█████████▋| 116/120 [00:06<00:00, 18.69it/s]sampling loop time step:  98%|█████████▊| 118/120 [00:06<00:00, 18.76it/s]sampling loop time step: 100%|██████████| 120/120 [00:06<00:00, 18.91it/s]sampling loop time step: 100%|██████████| 120/120 [00:06<00:00, 19.16it/s]
+Traceback (most recent call last):
+  File "/home/chenyy/LTDiff-GAN/stock.py", line 200, in <module>
+    main(opt)
+    ~~~~^^^^^
+  File "/home/chenyy/LTDiff-GAN/stock.py", line 44, in main
+    test(opt, ori_data)
+    ~~~~^^^^^^^^^^^^^^^
+  File "/home/chenyy/LTDiff-GAN/run.py", line 311, in test
+    iter_gen_data = generate_synthetic_list(i)
+  File "/home/chenyy/LTDiff-GAN/run.py", line 280, in generate_synthetic_list
+    assert_finite_generated_data(generated_data, metric_iteration)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenyy/LTDiff-GAN/run.py", line 255, in assert_finite_generated_data
+    raise ValueError(
+    ...<4 lines>...
+    )
+ValueError: Generated data contains non-finite values at metric iteration 0: total=294912, nan=294912, +inf=0, -inf=0, shape=(1024, 48, 6). Abort metrics instead of replacing values; diffusion sampling likely diverged.

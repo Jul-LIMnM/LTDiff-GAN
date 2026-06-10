@@ -1,0 +1,173 @@
+cuda:0
+=== 模型参数 ===
+seq_len: 24
+hidden_dim: 32
+dropout: 0.1
+er_lr: 0.0001
+g_lr: 5e-05
+d_lr: 1e-05
+g_lr_warmup_steps: -1
+g_min_lr_ratio: 0.05
+embedder_iterations: 5000
+joint_iterations: 12000
+multiplier: 2
+batch_size: 128
+grad_clip: 1.0
+seed: 42
+nhid: 48
+levels_ER: 3
+kernel_size: 3
+er_attn_heads: 4
+er_ffn_multiplier: 2
+g_num_layer: 3
+g_hidden_dim: 96
+nhead: 4
+diffusion_steps: 500
+sampling_steps: 100
+adv_sampling_steps: 4
+latent_norm_eps: 1e-06
+g_diff_weight: 1.0
+g_latent_weight: 0.35
+g_adv_weight: 0.02
+g_temporal_weight: 0.08
+g_corr_weight: 0.02
+n_heads: 4
+d_layers: 2
+d_ff: 128
+d_update_threshold: 0.8
+d_real_label: 0.85
+d_fake_label: 0.0
+g_target_label: 0.85
+use_spectral_norm: True
+factor: 1
+stock dataset is ready.
+Start Embedding Network Training
+step: 0/5000, e_loss: 0.4471
+step: 500/5000, e_loss: 0.0288
+step: 1000/5000, e_loss: 0.0222
+step: 1500/5000, e_loss: 0.0174
+step: 2000/5000, e_loss: 0.0165
+step: 2500/5000, e_loss: 0.0134
+step: 3000/5000, e_loss: 0.013
+step: 3500/5000, e_loss: 0.0121
+step: 4000/5000, e_loss: 0.0111
+step: 4500/5000, e_loss: 0.0091
+Finish Embedding Network Training
+Start Joint Training
+step: 0/12000, d_loss: 1.4906, g_loss: 9017.8496, g_diff: 138.9317, g_adv: 79.659, g_latent: 17109.0625, g_temporal: 36114.3672, g_corr: 0.193
+step: 1200/12000, d_loss: 0.7902, g_loss: 13.5835, g_diff: 5.05, g_adv: 1.1631, g_latent: 17.9656, g_temporal: 27.7336, g_corr: 0.1778
+step: 2400/12000, d_loss: 1.3514, g_loss: 0.1796, g_diff: 0.1621, g_adv: 0.6585, g_latent: 0.012, g_temporal: 0.0017, g_corr: 0.0015
+step: 3600/12000, d_loss: 1.28, g_loss: 0.1778, g_diff: 0.1622, g_adv: 0.616, g_latent: 0.0088, g_temporal: 0.0026, g_corr: 0.0006
+step: 4800/12000, d_loss: 1.426, g_loss: 0.1477, g_diff: 0.1314, g_adv: 0.7054, g_latent: 0.0058, g_temporal: 0.0017, g_corr: 0.0005
+step: 6000/12000, d_loss: 1.3625, g_loss: 0.1505, g_diff: 0.1336, g_adv: 0.7358, g_latent: 0.0057, g_temporal: 0.0021, g_corr: 0.0004
+step: 7200/12000, d_loss: 1.3715, g_loss: 0.1481, g_diff: 0.1304, g_adv: 0.7743, g_latent: 0.0055, g_temporal: 0.0031, g_corr: 0.0008
+step: 8400/12000, d_loss: 1.3767, g_loss: 0.1528, g_diff: 0.1355, g_adv: 0.7544, g_latent: 0.0055, g_temporal: 0.0029, g_corr: 0.0004
+step: 9600/12000, d_loss: 1.3701, g_loss: 0.1443, g_diff: 0.1261, g_adv: 0.7913, g_latent: 0.0062, g_temporal: 0.0021, g_corr: 0.0007
+step: 10800/12000, d_loss: 1.3764, g_loss: 0.1361, g_diff: 0.1186, g_adv: 0.7781, g_latent: 0.0051, g_temporal: 0.0012, g_corr: 0.0007
+Finish Joint Training
+Saving trained networks
+Done.
+Start Testing
+Loading trained networks
+Done.
+Start Metric Computation with 20 synthetic batches
+metric generation iteration:  0
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   5%|▌         | 5/100 [00:00<00:01, 47.91it/s]sampling loop time step:  12%|█▏        | 12/100 [00:00<00:01, 56.05it/s]sampling loop time step:  19%|█▉        | 19/100 [00:00<00:01, 58.33it/s]sampling loop time step:  26%|██▌       | 26/100 [00:00<00:01, 59.10it/s]sampling loop time step:  32%|███▏      | 32/100 [00:00<00:01, 59.07it/s]sampling loop time step:  38%|███▊      | 38/100 [00:00<00:01, 59.20it/s]sampling loop time step:  45%|████▌     | 45/100 [00:00<00:00, 59.50it/s]sampling loop time step:  51%|█████     | 51/100 [00:00<00:00, 59.62it/s]sampling loop time step:  58%|█████▊    | 58/100 [00:00<00:00, 60.18it/s]sampling loop time step:  65%|██████▌   | 65/100 [00:01<00:00, 60.19it/s]sampling loop time step:  72%|███████▏  | 72/100 [00:01<00:00, 60.31it/s]sampling loop time step:  79%|███████▉  | 79/100 [00:01<00:00, 60.42it/s]sampling loop time step:  86%|████████▌ | 86/100 [00:01<00:00, 60.27it/s]sampling loop time step:  93%|█████████▎| 93/100 [00:01<00:00, 60.00it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 60.42it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 59.55it/s]
+discriminative_score:  0.07356076759061836
+predictive_score:  0.03773332543306992
+metric generation iteration:  1
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 61.82it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 62.76it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 63.52it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 63.74it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:01, 64.25it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 62.00it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 61.32it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 61.40it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:01<00:00, 62.57it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 62.67it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 63.66it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 63.58it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 63.36it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 63.81it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.10it/s]
+discriminative_score:  0.15565031982942434
+predictive_score:  0.038527631138749116
+metric generation iteration:  2
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 61.88it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 63.82it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 62.84it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 63.60it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:01, 64.11it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 64.01it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 63.81it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 64.17it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:00<00:00, 64.37it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 63.73it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 64.52it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 65.04it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 65.04it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 65.47it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 64.44it/s]
+discriminative_score:  0.16631130063965882
+predictive_score:  0.03911037454984096
+metric generation iteration:  3
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 59.28it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 61.26it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 62.76it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 62.87it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 62.58it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 62.93it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 63.29it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 63.53it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 63.24it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 63.21it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 63.24it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 63.05it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 63.27it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 63.54it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.11it/s]
+discriminative_score:  0.162046908315565
+predictive_score:  0.03852844351856381
+metric generation iteration:  4
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 59.86it/s]sampling loop time step:  12%|█▏        | 12/100 [00:00<00:01, 59.89it/s]sampling loop time step:  19%|█▉        | 19/100 [00:00<00:01, 62.57it/s]sampling loop time step:  26%|██▌       | 26/100 [00:00<00:01, 63.64it/s]sampling loop time step:  33%|███▎      | 33/100 [00:00<00:01, 63.70it/s]sampling loop time step:  40%|████      | 40/100 [00:00<00:00, 64.15it/s]sampling loop time step:  47%|████▋     | 47/100 [00:00<00:00, 64.80it/s]sampling loop time step:  54%|█████▍    | 54/100 [00:00<00:00, 64.99it/s]sampling loop time step:  61%|██████    | 61/100 [00:00<00:00, 64.49it/s]sampling loop time step:  68%|██████▊   | 68/100 [00:01<00:00, 64.95it/s]sampling loop time step:  75%|███████▌  | 75/100 [00:01<00:00, 65.47it/s]sampling loop time step:  82%|████████▏ | 82/100 [00:01<00:00, 64.99it/s]sampling loop time step:  89%|████████▉ | 89/100 [00:01<00:00, 64.81it/s]sampling loop time step:  96%|█████████▌| 96/100 [00:01<00:00, 65.10it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 64.47it/s]
+discriminative_score:  0.14072494669509594
+predictive_score:  0.03914930816475652
+metric generation iteration:  5
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 58.42it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 59.54it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 60.06it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 60.61it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 60.72it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 61.73it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 61.60it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 62.39it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:01<00:00, 63.15it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 62.37it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 61.60it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 61.56it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 61.12it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 60.99it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 61.33it/s]
+discriminative_score:  0.1204690831556503
+predictive_score:  0.03788578449588449
+metric generation iteration:  6
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 62.24it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 62.58it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 63.27it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 63.83it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:01, 63.79it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 64.00it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 63.56it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 63.93it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:00<00:00, 63.66it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 63.93it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 64.36it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 64.26it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 64.25it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 64.50it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.99it/s]
+discriminative_score:  0.14072494669509594
+predictive_score:  0.0386608552195925
+metric generation iteration:  7
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 59.23it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 61.76it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 63.60it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 64.05it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 63.82it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 64.23it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 64.42it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 64.61it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 64.32it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 64.54it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 64.90it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 64.78it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 64.73it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 64.66it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 64.32it/s]
+discriminative_score:  0.15351812366737738
+predictive_score:  0.038490257943733557
+metric generation iteration:  8
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 55.48it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 59.17it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 61.04it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 61.90it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 61.39it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 61.49it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 61.96it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 62.16it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:01<00:00, 62.00it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 62.51it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 62.37it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 62.23it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 62.43it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 62.67it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 61.82it/s]
+discriminative_score:  0.026652452025586304
+predictive_score:  0.04223279935784156
+metric generation iteration:  9
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 62.17it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 64.92it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 65.49it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 66.30it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:00, 65.37it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 64.67it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 64.20it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 63.31it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:00<00:00, 63.33it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 63.41it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 63.21it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 62.78it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 63.05it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 63.02it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.68it/s]
+discriminative_score:  0.046908315565031944
+predictive_score:  0.03897758156062002
+metric generation iteration:  10
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 58.05it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 60.11it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 60.01it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 61.51it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 62.56it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 63.58it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 63.55it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 63.94it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 64.44it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 64.17it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 64.06it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 64.53it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 64.75it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 64.49it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.50it/s]
+discriminative_score:  0.10554371002132201
+predictive_score:  0.037793701417159375
+metric generation iteration:  11
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 59.57it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 60.54it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 60.59it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 60.90it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 60.30it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 60.41it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 60.87it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 60.84it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:01<00:00, 60.51it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 60.79it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 60.43it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 60.63it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 60.84it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 60.74it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 60.59it/s]
+discriminative_score:  0.006396588486140775
+predictive_score:  0.037787007172837804
+metric generation iteration:  12
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 62.13it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 63.15it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 63.80it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 60.48it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:01, 61.48it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 62.64it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 63.42it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 64.11it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:01<00:00, 63.55it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 64.12it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 64.57it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 64.30it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 64.73it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 64.77it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.74it/s]
+discriminative_score:  0.07249466950959493
+predictive_score:  0.0382996677602671
+metric generation iteration:  13
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 54.64it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 59.15it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 60.67it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 61.35it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 61.12it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 61.74it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 61.82it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 61.62it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:01<00:00, 61.81it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 62.10it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 61.77it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 61.90it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 62.19it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 61.44it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 61.45it/s]
+discriminative_score:  0.1428571428571429
+predictive_score:  0.03842515778543245
+metric generation iteration:  14
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 58.99it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 62.15it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 62.25it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 63.03it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 63.49it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 63.77it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 63.54it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 63.80it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 63.89it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 63.55it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 63.47it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 63.74it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 63.56it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 63.46it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.40it/s]
+discriminative_score:  0.10447761194029848
+predictive_score:  0.037813034739996886
+metric generation iteration:  15
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 58.05it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 61.21it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 62.32it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 61.90it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 62.43it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 62.84it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 63.03it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 62.93it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 63.23it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 63.28it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 63.17it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 63.10it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 63.22it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 62.99it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 62.77it/s]
+discriminative_score:  0.0639658848614072
+predictive_score:  0.038150531486165686
+metric generation iteration:  16
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 56.97it/s]sampling loop time step:  12%|█▏        | 12/100 [00:00<00:01, 57.83it/s]sampling loop time step:  19%|█▉        | 19/100 [00:00<00:01, 59.28it/s]sampling loop time step:  26%|██▌       | 26/100 [00:00<00:01, 60.00it/s]sampling loop time step:  33%|███▎      | 33/100 [00:00<00:01, 60.47it/s]sampling loop time step:  40%|████      | 40/100 [00:00<00:00, 60.89it/s]sampling loop time step:  47%|████▋     | 47/100 [00:00<00:00, 60.30it/s]sampling loop time step:  54%|█████▍    | 54/100 [00:00<00:00, 60.79it/s]sampling loop time step:  61%|██████    | 61/100 [00:01<00:00, 60.93it/s]sampling loop time step:  68%|██████▊   | 68/100 [00:01<00:00, 60.71it/s]sampling loop time step:  75%|███████▌  | 75/100 [00:01<00:00, 61.00it/s]sampling loop time step:  82%|████████▏ | 82/100 [00:01<00:00, 61.13it/s]sampling loop time step:  89%|████████▉ | 89/100 [00:01<00:00, 60.71it/s]sampling loop time step:  96%|█████████▌| 96/100 [00:01<00:00, 61.18it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 60.63it/s]
+discriminative_score:  0.16098081023454158
+predictive_score:  0.04127024719044195
+metric generation iteration:  17
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 58.74it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 60.61it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 59.91it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 60.36it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 60.94it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 62.17it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 62.90it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 63.74it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 63.91it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 63.85it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 64.24it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 64.36it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 64.38it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 64.66it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.23it/s]
+discriminative_score:  0.1204690831556503
+predictive_score:  0.03813962091596601
+metric generation iteration:  18
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   7%|▋         | 7/100 [00:00<00:01, 60.69it/s]sampling loop time step:  14%|█▍        | 14/100 [00:00<00:01, 61.10it/s]sampling loop time step:  21%|██        | 21/100 [00:00<00:01, 62.28it/s]sampling loop time step:  28%|██▊       | 28/100 [00:00<00:01, 63.14it/s]sampling loop time step:  35%|███▌      | 35/100 [00:00<00:01, 62.49it/s]sampling loop time step:  42%|████▏     | 42/100 [00:00<00:00, 62.97it/s]sampling loop time step:  49%|████▉     | 49/100 [00:00<00:00, 63.38it/s]sampling loop time step:  56%|█████▌    | 56/100 [00:00<00:00, 63.39it/s]sampling loop time step:  63%|██████▎   | 63/100 [00:01<00:00, 63.08it/s]sampling loop time step:  70%|███████   | 70/100 [00:01<00:00, 63.30it/s]sampling loop time step:  77%|███████▋  | 77/100 [00:01<00:00, 63.32it/s]sampling loop time step:  84%|████████▍ | 84/100 [00:01<00:00, 63.06it/s]sampling loop time step:  91%|█████████ | 91/100 [00:01<00:00, 63.13it/s]sampling loop time step:  98%|█████████▊| 98/100 [00:01<00:00, 63.25it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 63.02it/s]
+discriminative_score:  0.14712153518123672
+predictive_score:  0.03923960582723749
+metric generation iteration:  19
+sampling loop time step:   0%|          | 0/100 [00:00<?, ?it/s]sampling loop time step:   6%|▌         | 6/100 [00:00<00:01, 56.56it/s]sampling loop time step:  13%|█▎        | 13/100 [00:00<00:01, 60.80it/s]sampling loop time step:  20%|██        | 20/100 [00:00<00:01, 60.82it/s]sampling loop time step:  27%|██▋       | 27/100 [00:00<00:01, 61.45it/s]sampling loop time step:  34%|███▍      | 34/100 [00:00<00:01, 62.54it/s]sampling loop time step:  41%|████      | 41/100 [00:00<00:00, 62.92it/s]sampling loop time step:  48%|████▊     | 48/100 [00:00<00:00, 63.14it/s]sampling loop time step:  55%|█████▌    | 55/100 [00:00<00:00, 63.32it/s]sampling loop time step:  62%|██████▏   | 62/100 [00:00<00:00, 63.42it/s]sampling loop time step:  69%|██████▉   | 69/100 [00:01<00:00, 63.21it/s]sampling loop time step:  76%|███████▌  | 76/100 [00:01<00:00, 63.16it/s]sampling loop time step:  83%|████████▎ | 83/100 [00:01<00:00, 63.25it/s]sampling loop time step:  90%|█████████ | 90/100 [00:01<00:00, 63.34it/s]sampling loop time step:  97%|█████████▋| 97/100 [00:01<00:00, 63.27it/s]sampling loop time step: 100%|██████████| 100/100 [00:01<00:00, 62.78it/s]
+discriminative_score:  0.12686567164179108
+predictive_score:  0.038345567025978564
+Finish Synthetic Data Generation
+Discriminative mean/min/std: 0.1118869936034115 0.006396588486140775 0.046797303949082526
+Predictive mean/min/std: 0.03872802513520678 0.03773332543306992 0.0011164838952780769
+FID mean/min/std: 0.5253135768864575 0.31722312073204023 0.1226109723391998
+MMD mean/min/std: 0.022540715336799622 0.01679050922393799 0.0033950649986060747
+Wasserstein mean/min/std: 0.05463143417441194 0.043983837132939456 0.005815787218256447
+ACF Difference mean/min/std: 0.3765735758648453 0.33995623190947605 0.01485003310679696
+FID_embedding: 73.19478551109175
+MMD_embedding: 0.0012850216589868069
+Visualization uses metric generation iteration 11 with lowest discriminative_score: 0.006396588486140775
+[t-SNE] Computing 121 nearest neighbors...
+[t-SNE] Indexed 2000 samples in 0.000s...
+[t-SNE] Computed neighbors for 2000 samples in 0.208s...
+[t-SNE] Computed conditional probabilities for sample 1000 / 2000
+[t-SNE] Computed conditional probabilities for sample 2000 / 2000
+[t-SNE] Mean sigma: 0.026149
+[t-SNE] KL divergence after 250 iterations with early exaggeration: 53.880955
+[t-SNE] KL divergence after 300 iterations: 1.034199
+{'discriminative_mean': 0.1118869936034115, 'discriminative_min': 0.006396588486140775, 'discriminative_std': 0.046797303949082526, 'predictive_mean': 0.03872802513520678, 'predictive_min': 0.03773332543306992, 'predictive_std': 0.0011164838952780769, 'FID_mean': 0.5253135768864575, 'FID_min': 0.31722312073204023, 'FID_std': 0.1226109723391998, 'MMD_mean': 0.022540715336799622, 'MMD_min': 0.01679050922393799, 'MMD_std': 0.0033950649986060747, 'Wasserstein_mean': 0.05463143417441194, 'Wasserstein_min': 0.043983837132939456, 'Wasserstein_std': 0.005815787218256447, 'ACF_Diff_mean': 0.3765735758648453, 'ACF_Diff_min': 0.33995623190947605, 'ACF_Diff_std': 0.01485003310679696, 'FID_embedding': 73.19478551109175, 'MMD_embedding': 0.0012850216589868069}
+代码运行时间：120.37 分钟

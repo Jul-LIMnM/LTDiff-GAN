@@ -56,11 +56,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     # Data parameters
     parser.add_argument('--data_name', type=str, default='stock', choices=['data','stock'])
-    parser.add_argument('--seq_len', type=int, default=24, help='sequence length')
+    parser.add_argument('--seq_len', type=int, default=48, help='sequence length')
 
     # Network parameters
     parser.add_argument('--hidden_dim', type=int, default=32, help='hidden state dimensions')
-    parser.add_argument('--dropout', type=float, default=0.1, help='dropout applied to layers')
+    parser.add_argument('--dropout', type=float, default=0.15, help='dropout applied to layers')
 
     # Model training and testing parameters
     #parser.add_argument('--gamma', type=float, default=1.0, help='gamma weight for G_loss and D_loss')
@@ -69,15 +69,15 @@ if __name__ == '__main__':
     parser.add_argument('--d_lr', type=float, default=0.00001, help='learning rate for Discriminator optimizer')
     parser.add_argument('--g_lr_warmup_steps', type=int, default=-1, help='generator LR warmup steps; -1 uses 5 percent of generator updates')
     parser.add_argument('--g_min_lr_ratio', type=float, default=0.05, help='minimum generator LR as a ratio of --g_lr after cosine decay')
-    parser.add_argument('--embedder_iterations', type=int, default=5000, help='embedder pretraining iterations')
-    parser.add_argument('--joint_iterations', type=int, default=12000, help='joint adversarial training iterations')
+    parser.add_argument('--embedder_iterations', type=int, default=7000, help='embedder pretraining iterations')
+    parser.add_argument('--joint_iterations', type=int, default=16000, help='joint adversarial training iterations')
     parser.add_argument('--multiplier', type=int, default=2, help='Generator training multiplier')
     parser.add_argument('--print_times', type=int, default=10, help='Print times when Training(default: 10)')
-    parser.add_argument('--batch_size', type=int, default=128, help='the number of samples in mini-batch(default: 64)')
+    parser.add_argument('--batch_size', type=int, default=64, help='the number of samples in mini-batch(default: 64)')
     parser.add_argument('--grad_clip', type=float, default=1.0, help='max norm for gradient clipping')
     parser.add_argument('--synth_size', type=int, default=1024, help='the number of samples in synthetic data, '
                                                                   '0--len(ori_data)')
-    parser.add_argument('--metric_iteration', type=int, default=20, help='number of synthetic batches used for metric summaries(default: 20)')
+    parser.add_argument('--metric_iteration', type=int, default=10, help='number of synthetic batches used for metric summaries(default: 10)')
 
     # Embedder and Recovery parameters
     parser.add_argument('--nhid', type=int, default=48, help='number of hidden units per TCN layer')
@@ -87,17 +87,18 @@ if __name__ == '__main__':
     parser.add_argument('--er_ffn_multiplier', type=int, default=2, help='FFN hidden multiplier in Embedder/Recovery')
 
     # Diffusion Generator parameters
-    parser.add_argument('--g_num_layer', type=int, default=3, help='DTS decoder layers in the latent generator')
-    parser.add_argument('--g_hidden_dim', type=int, default=96, help='DTS latent diffusion model dimension')
+    parser.add_argument('--g_num_layer', type=int, default=4, help='DTS decoder layers in the latent generator')
+    parser.add_argument('--g_hidden_dim', type=int, default=128, help='DTS latent diffusion model dimension')
     parser.add_argument('--nhead', type=int, default=4, help='attention heads in the DTS latent generator')
     parser.add_argument('--diffusion_steps', type=int, default=500, help='number of DTS diffusion steps')
-    parser.add_argument('--sampling_steps', type=int, default=100, help='DTS sampling steps')
-    parser.add_argument('--adv_sampling_steps', type=int, default=4, help='differentiable reverse steps for adversarial latent sampling')
+    parser.add_argument('--sampling_steps', type=int, default=120, help='DTS sampling steps')
+    parser.add_argument('--adv_sampling_steps', type=int, default=6, help='differentiable reverse steps for adversarial latent sampling')
     parser.add_argument('--latent_norm_eps', type=float, default=1e-6, help='epsilon for latent normalization')
+    parser.add_argument('--clip_latent_sampling', action=argparse.BooleanOptionalAction, default=True, help='clip denoised latent samples during metric/test generation')
     parser.add_argument('--g_diff_weight', type=float, default=1.0, help='generator diffusion loss weight')
     parser.add_argument('--g_adv_weight', type=float, default=0.02, help='generator adversarial loss weight')
     parser.add_argument('--g_latent_weight', type=float, default=0.35,help='generator latent loss weight')
-    parser.add_argument('--g_temporal_weight', type=float, default=0.08,help='generator temporal loss weight')
+    parser.add_argument('--g_temporal_weight', type=float, default=0.10,help='generator temporal loss weight')
     parser.add_argument('--g_corr_weight', type=float, default=0.02, help='generator feature correlation loss weight')
 
     # Discriminator parameters
@@ -182,6 +183,7 @@ if __name__ == '__main__':
     print(f"sampling_steps: {opt.sampling_steps}")
     print(f"adv_sampling_steps: {opt.adv_sampling_steps}")
     print(f"latent_norm_eps: {opt.latent_norm_eps}")
+    print(f"clip_latent_sampling: {opt.clip_latent_sampling}")
     print(f"g_diff_weight: {opt.g_diff_weight}")
     print(f"g_latent_weight: {opt.g_latent_weight}")
     print(f"g_adv_weight: {opt.g_adv_weight}")

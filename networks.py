@@ -144,6 +144,7 @@ class DiffusionGenerator(nn.Module):
             use_ff=True,
             reg_weight=None
         )
+        self.clip_latent_sampling = bool(para.get('clip_latent_sampling', False))
         self.apply(weights_init)
 
     @property
@@ -188,8 +189,10 @@ class DiffusionGenerator(nn.Module):
         return img
 
     def sample(self, batch_size):
-        # Latent vectors are z-score normalized, so do not clamp generated x0 to [-1, 1].
-        return self.diffusion.generate_mts(batch_size=batch_size, clip_denoised=False)
+        return self.diffusion.generate_mts(
+            batch_size=batch_size,
+            clip_denoised=self.clip_latent_sampling
+        )
 
 
 class Discriminator(nn.Module):
