@@ -42,11 +42,29 @@ def safe_plot_filename(name, index):
     return f'feature_curve_{index + 1:02d}_{safe_name}.png'
 
 
-def plot_feature_comparison_curves(ori_data, generated_data, output_dir, feature_names=None):
+def resolve_sample_index(sample_idx, sample_count, label):
+    if sample_count <= 0:
+        raise ValueError(f"{label} has no samples to plot.")
+    resolved_idx = sample_idx + sample_count if sample_idx < 0 else sample_idx
+    if resolved_idx < 0 or resolved_idx >= sample_count:
+        raise ValueError(
+            f"{label} sample index {sample_idx} is out of range for "
+            f"{sample_count} samples."
+        )
+    return resolved_idx
+
+
+def plot_feature_comparison_curves(
+        ori_data,
+        generated_data,
+        output_dir,
+        feature_names=None,
+        sample_idx=0
+):
     """Plot one original-vs-synthetic curve per feature.
 
-    The data loader shuffles windows, so the plotted curve is the mean
-    trajectory over all windows rather than an arbitrary sample pair.
+    The plotted curves use one real window and one generated window. The two
+    windows are not a paired sample; they are drawn at the same sample index.
     """
     real_data = np.asarray(ori_data, dtype=float)
     fake_data = np.asarray(generated_data, dtype=float)
@@ -68,28 +86,30 @@ def plot_feature_comparison_curves(ori_data, generated_data, output_dir, feature
     if feature_names is None or len(feature_names) != dim:
         feature_names = [f'feature_{i + 1:02d}' for i in range(dim)]
 
-    real_mean = real_data.mean(axis=0)
-    fake_mean = fake_data.mean(axis=0)
+    real_idx = resolve_sample_index(sample_idx, real_data.shape[0], 'Real data')
+    fake_idx = resolve_sample_index(sample_idx, fake_data.shape[0], 'Synthetic data')
+    real_window = real_data[real_idx]
+    fake_window = fake_data[fake_idx]
     x_axis = np.arange(seq_len)
 
     for dim_idx, feature_name in enumerate(feature_names):
         plt.figure(figsize=(8, 3))
         plt.plot(
             x_axis,
-            real_mean[:, dim_idx],
+            real_window[:, dim_idx],
             label='Original',
             color='#4DB6AC',
             linewidth=1.6,
         )
         plt.plot(
             x_axis,
-            fake_mean[:, dim_idx],
+            fake_window[:, dim_idx],
             label='Synthetic',
             color='#B57BD2',
             linestyle='--',
             linewidth=1.4,
         )
-        plt.title(str(feature_name))
+        plt.title(f"{feature_name} (sample {sample_idx})")
         plt.xlabel('Time step')
         plt.ylabel('Normalized value')
         plt.grid(alpha=0.25, linewidth=0.5)
@@ -98,7 +118,10 @@ def plot_feature_comparison_curves(ori_data, generated_data, output_dir, feature
         plt.savefig(os.path.join(curve_dir, safe_plot_filename(feature_name, dim_idx)), dpi=300)
         plt.close()
 
-    print(f"Saved feature comparison curves to {curve_dir}")
+    print(
+        f"Saved feature comparison curves to {curve_dir} "
+        f"(real sample {real_idx}, synthetic sample {fake_idx})"
+    )
 
 
 def train(opt, ori_data):
@@ -219,20 +242,22 @@ def write_metrics_to_file(output_dir, metric_results):
     embedding_metrics = ['FID_embedding', 'MMD_embedding']
 
     def format_value(value):
-        if isinstance(value, (int, float, np.floating)):
+        if isinstance(value, (int, np.integer)):
+            return str(int(value))
+        if isinstance(value, (float, np.floating)):
             return f"{value:.4f}"
         return str(value)
 
     with open(file_path, 'w', encoding='utf-8') as f:
         f.write("Metric Summary\n")
-        f.write(f"{'Metric':<16} {'Mean':>12} {'Min':>12} {'Std':>12}\n")
-        f.write(f"{'-' * 16} {'-' * 12} {'-' * 12} {'-' * 12}\n")
+        f.write(f"{'Metric':<16} {'Mean':>12} {'Min':>12} {'Max':>12} {'Std':>12}\n")
+        f.write(f"{'-' * 16} {'-' * 12} {'-' * 12} {'-' * 12} {'-' * 12}\n")
         for metric in summary_metrics:
             values = [
                 format_value(metric_results.get(f'{metric}_{stat}', ''))
-                for stat in ('mean', 'min', 'std')
+                for stat in ('mean', 'min', 'max', 'std')
             ]
-            f.write(f"{metric:<16} {values[0]:>12} {values[1]:>12} {values[2]:>12}\n")
+            f.write(f"{metric:<16} {values[0]:>12} {values[1]:>12} {values[2]:>12} {values[3]:>12}\n")
 
         f.write("\nEmbedding Metrics\n")
         f.write(f"{'Metric':<16} {'Value':>12}\n")
@@ -240,6 +265,19 @@ def write_metrics_to_file(output_dir, metric_results):
         for metric in embedding_metrics:
             if metric in metric_results:
                 f.write(f"{metric:<16} {format_value(metric_results[metric]):>12}\n")
+
+        if 'visualization_iteration' in metric_results:
+            f.write("\nVisualization Selection\n")
+            f.write(f"{'Metric':<28} {'Value':>12}\n")
+            f.write(f"{'-' * 28} {'-' * 12}\n")
+            f.write(
+                f"{'selected_iteration':<28} "
+                f"{format_value(metric_results['visualization_iteration']):>12}\n"
+            )
+            f.write(
+                f"{'selected_discriminative':<28} "
+                f"{format_value(metric_results['visualization_discriminative']):>12}\n"
+            )
 
 
 def assert_finite_generated_data(generated_data, metric_iteration):
@@ -291,7 +329,17 @@ def test(opt, ori_data):
         values = np.asarray(values, dtype=float)
         metric_results[f'{prefix}_mean'] = float(np.nanmean(values))
         metric_results[f'{prefix}_min'] = float(np.nanmin(values))
+        metric_results[f'{prefix}_max'] = float(np.nanmax(values))
         metric_results[f'{prefix}_std'] = float(np.nanstd(values))
+
+    def print_metric_summary(label, prefix):
+        print(
+            f"{label} mean/min/max/std:",
+            metric_results[f'{prefix}_mean'],
+            metric_results[f'{prefix}_min'],
+            metric_results[f'{prefix}_max'],
+            metric_results[f'{prefix}_std'],
+        )
 
     real_data = np.array(ori_data)
     gen_data = None
@@ -314,13 +362,13 @@ def test(opt, ori_data):
             visualization_gen_data = iter_gen_data
 
         fake_data = np.array(iter_gen_data)
+        discriminative_score = discriminative_score_metrics(ori_data, iter_gen_data)
+        discriminative_scores.append(discriminative_score)
+        if best_discriminative_score is None or discriminative_score < best_discriminative_score:
+            best_discriminative_score = discriminative_score
+            best_discriminative_iteration = i
+            visualization_gen_data = iter_gen_data
         if not opt.only_visualize_metric:
-            discriminative_score = discriminative_score_metrics(ori_data, iter_gen_data)
-            discriminative_scores.append(discriminative_score)
-            if best_discriminative_score is None or discriminative_score < best_discriminative_score:
-                best_discriminative_score = discriminative_score
-                best_discriminative_iteration = i
-                visualization_gen_data = iter_gen_data
             predictive_scores.append(predictive_score_metrics(ori_data, iter_gen_data))
         fid_scores.append(compute_fid(real_data, fake_data))
         mmd_scores.append(compute_mmd(real_data, fake_data))
@@ -329,19 +377,22 @@ def test(opt, ori_data):
     print('Finish Synthetic Data Generation')
     if discriminative_scores:
         add_metric_summary('discriminative', discriminative_scores)
-        print("Discriminative mean/min/std:", metric_results['discriminative_mean'], metric_results['discriminative_min'], metric_results['discriminative_std'])
+        print_metric_summary("Discriminative", 'discriminative')
+    if best_discriminative_iteration is not None:
+        metric_results['visualization_iteration'] = best_discriminative_iteration
+        metric_results['visualization_discriminative'] = float(best_discriminative_score)
     if predictive_scores:
         add_metric_summary('predictive', predictive_scores)
-        print("Predictive mean/min/std:", metric_results['predictive_mean'], metric_results['predictive_min'], metric_results['predictive_std'])
+        print_metric_summary("Predictive", 'predictive')
 
     add_metric_summary('FID', fid_scores)
     add_metric_summary('MMD', mmd_scores)
     add_metric_summary('Wasserstein', wasserstein_scores)
     add_metric_summary('ACF_Diff', acf_scores)
-    print("FID mean/min/std:", metric_results['FID_mean'], metric_results['FID_min'], metric_results['FID_std'])
-    print("MMD mean/min/std:", metric_results['MMD_mean'], metric_results['MMD_min'], metric_results['MMD_std'])
-    print("Wasserstein mean/min/std:", metric_results['Wasserstein_mean'], metric_results['Wasserstein_min'], metric_results['Wasserstein_std'])
-    print("ACF Difference mean/min/std:", metric_results['ACF_Diff_mean'], metric_results['ACF_Diff_min'], metric_results['ACF_Diff_std'])
+    print_metric_summary("FID", 'FID')
+    print_metric_summary("MMD", 'MMD')
+    print_metric_summary("Wasserstein", 'Wasserstein')
+    print_metric_summary("ACF Difference", 'ACF_Diff')
     fake_data = np.array(gen_data)
     with torch.no_grad():
         real_tensor = torch.tensor(real_data).float().to(model.device)
@@ -365,7 +416,13 @@ def test(opt, ori_data):
     else:
         print("Visualization uses the first generated batch because discriminative_score was not computed.")
     feature_names = load_feature_names(opt, real_data.shape[2])
-    plot_feature_comparison_curves(ori_data, visualization_gen_data, opt.output_dir, feature_names)
+    plot_feature_comparison_curves(
+        ori_data,
+        visualization_gen_data,
+        opt.output_dir,
+        feature_names,
+        sample_idx=getattr(opt, 'feature_curve_sample_idx', 0)
+    )
     visualization(ori_data, visualization_gen_data, 'pca', opt.output_dir)
     visualization(ori_data, visualization_gen_data, 'tsne', opt.output_dir)
     # Print discriminative and predictive scores

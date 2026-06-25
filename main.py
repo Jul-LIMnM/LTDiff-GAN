@@ -91,14 +91,14 @@ if __name__ == '__main__':
     parser.add_argument('--g_hidden_dim', type=int, default=64, help='DTS latent diffusion model dimension')
     parser.add_argument('--nhead', type=int, default=4, help='attention heads in the DTS latent generator')
     parser.add_argument('--diffusion_steps', type=int, default=300, help='number of DTS diffusion steps')
-    parser.add_argument('--sampling_steps', type=int, default=100, help='DTS sampling steps')
+    parser.add_argument('--sampling_steps', type=int, default=80, help='DTS sampling steps')
     parser.add_argument('--adv_sampling_steps', type=int, default=3, help='differentiable reverse steps for adversarial latent sampling')
     parser.add_argument('--latent_norm_eps', type=float, default=1e-6, help='epsilon for latent normalization')
     parser.add_argument('--clip_latent_sampling', action=argparse.BooleanOptionalAction, default=False, help='clip denoised latent samples during metric/test generation')
     parser.add_argument('--g_diff_weight', type=float, default=1.0, help='generator diffusion loss weight')
     parser.add_argument('--g_adv_weight', type=float, default=0.03, help='generator adversarial loss weight')
-    parser.add_argument('--g_latent_weight', type=float, default=0.20,help='generator latent loss weight')
-    parser.add_argument('--g_temporal_weight', type=float, default=0.02,help='generator temporal loss weight')
+    parser.add_argument('--g_latent_weight', type=float, default=0.25,help='generator latent loss weight')
+    parser.add_argument('--g_temporal_weight', type=float, default=0.03,help='generator temporal loss weight')
     parser.add_argument('--g_corr_weight', type=float, default=0.01, help='generator feature correlation loss weight')
 
     # Discriminator parameters
@@ -117,10 +117,11 @@ if __name__ == '__main__':
     parser.add_argument('--data_dir', type=str, default="./data", help='folder containing data.csv or stock_data.csv')
     parser.add_argument('--networks_dir', type=str, default="./trained_networks", help='path to checkpoint')
     parser.add_argument('--output_dir', type=str, default="./output", help='folder to output metrics and images')
+    parser.add_argument('--feature_curve_sample_idx', type=int, default=0, help='sample index used for per-feature original-vs-synthetic curve plots')
 
     # Model running parameters
     parser.add_argument('--is_test', type=str2bool, nargs='?', const=True, default=False, help='run testing only')
-    parser.add_argument('--only_visualize_metric', type=str2bool, nargs='?', const=True, default=False, help='only compute visualization metrics')
+    parser.add_argument('--only_visualize_metric', type=str2bool, nargs='?', const=True, default=False, help='skip predictive metric while still selecting visualization by discriminative score')
     parser.add_argument('--load_checkpoint', type=str2bool, nargs='?', const=True, default=False, help='load pretrain networks')
     parser.add_argument('--seed', type=int, default=42, help='random seed; set to -1 to disable explicit seeding')
     parser.add_argument('--detect_anomaly', action='store_true', help='enable torch autograd anomaly detection for debugging')
@@ -199,6 +200,7 @@ if __name__ == '__main__':
     print(f"g_target_label: {opt.g_target_label}")
     print(f"use_spectral_norm: {opt.use_spectral_norm}")
     print(f"factor: {opt.factor}")
+    print(f"feature_curve_sample_idx: {opt.feature_curve_sample_idx}")
     main(opt)
     end_time = time.time()
     run_time = end_time - start_time
