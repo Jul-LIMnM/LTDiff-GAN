@@ -3,10 +3,32 @@ import os
 import torch
 import ltgan
 import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
 from metrics.discriminative_metrics import discriminative_score_metrics
 from metrics.predictive_metrics import predictive_score_metrics
 from metrics.visualization_metrics import visualization
 from metrics.statistical_metrics import compute_fid, compute_mmd, compute_wasserstein, compute_acf_difference
+
+
+def configure_matplotlib_fonts():
+    """Use a local CJK font when plotting Chinese feature names."""
+    cjk_font_candidates = [
+        'Microsoft YaHei',
+        'SimHei',
+        'SimSun',
+        'Noto Sans CJK SC',
+        'Source Han Sans SC',
+        'Arial Unicode MS',
+    ]
+    available_fonts = {font.name for font in fm.fontManager.ttflist}
+    for font_name in cjk_font_candidates:
+        if font_name in available_fonts:
+            plt.rcParams['font.sans-serif'] = [font_name, 'DejaVu Sans']
+            break
+    plt.rcParams['axes.unicode_minus'] = False
+
+
+configure_matplotlib_fonts()
 
 
 def load_feature_names(opt, dim):
