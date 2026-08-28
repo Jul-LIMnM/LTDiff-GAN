@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 # 1. Training model
-from run import train, test
+from run import generate, train, test
 # 2. Data loading
 from data_loading import real_data_loading
 
@@ -37,7 +37,9 @@ def main(opt):
     print(opt.data_name + ' dataset is ready.')
 
     # Training or Testing
-    if opt.is_test:
+    if opt.generate_only:
+        generate(opt, ori_data)
+    elif opt.is_test:
         test(opt, ori_data)
     else:
         train(opt, ori_data)
@@ -121,6 +123,7 @@ if __name__ == '__main__':
 
     # Model running parameters
     parser.add_argument('--is_test', type=str2bool, nargs='?', const=True, default=False, help='run testing only')
+    parser.add_argument('--generate_only', action=argparse.BooleanOptionalAction, default=False, help='load trained networks, generate one synthetic batch, save it, and plot its variable-correlation heatmap without computing evaluation metrics')
     parser.add_argument('--only_visualize_metric', type=str2bool, nargs='?', const=True, default=False, help='skip predictive metric while still selecting visualization by discriminative score')
     parser.add_argument('--load_checkpoint', type=str2bool, nargs='?', const=True, default=False, help='load pretrain networks')
     parser.add_argument('--seed', type=int, default=42, help='random seed; set to -1 to disable explicit seeding')
@@ -201,6 +204,7 @@ if __name__ == '__main__':
     print(f"use_spectral_norm: {opt.use_spectral_norm}")
     print(f"factor: {opt.factor}")
     print(f"feature_curve_sample_idx: {opt.feature_curve_sample_idx}")
+    print(f"generate_only: {opt.generate_only}")
     main(opt)
     end_time = time.time()
     run_time = end_time - start_time

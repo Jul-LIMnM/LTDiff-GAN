@@ -1,13 +1,19 @@
 import numpy as np
 import os
+import csv
 import torch
 import ltgan
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
+from data_loading import load_data_minmax
 from metrics.discriminative_metrics import discriminative_score_metrics
 from metrics.predictive_metrics import predictive_score_metrics
 from metrics.visualization_metrics import visualization
 from metrics.statistical_metrics import compute_fid, compute_mmd, compute_wasserstein, compute_acf_difference
+from metrics.correlation_metrics import (
+    plot_correlation_comparison,
+    plot_generated_correlation_heatmap,
+)
 
 
 def configure_matplotlib_fonts():
@@ -74,6 +80,91 @@ def resolve_sample_index(sample_idx, sample_count, label):
             f"{sample_count} samples."
         )
     return resolved_idx
+
+
+def _write_generated_data_csv(file_path, generated_data, feature_names):
+    """Write a 3D synthetic batch as sample/time-indexed tabular rows."""
+    with open(file_path, 'w', newline='', encoding='utf-8-sig') as file:
+        writer = csv.writer(file)
+        writer.writerow(['sample_id', 'time_step'] + list(feature_names))
+        for sample_id, sample in enumerate(generated_data):
+            for time_step, values in enumerate(sample):
+                writer.writerow(
+                    [sample_id, time_step]
+                    + [f'{float(value):.10g}' for value in values]
+                )
+
+
+def save_generated_data(
+        generated_data,
+        output_dir,
+        feature_names=None,
+        data_min=None,
+        data_max=None,
+):
+    """Save generated sequences in NPY and sample/time-indexed CSV formats.
+
+    The normalized arrays are the model's direct outputs. When source-data
+    extrema are supplied, an additional pair of files is inverse-transformed
+    to the source variable scales without clipping model outputs.
+    """
+    generated = np.asarray(generated_data, dtype=np.float32)
+    if generated.ndim != 3 or 0 in generated.shape:
+        raise ValueError(
+            "Generated data must have non-empty shape "
+            f"[samples, seq_len, features], got {generated.shape}."
+        )
+    if not np.isfinite(generated).all():
+        raise ValueError("Generated data contains NaN or infinite values.")
+
+    feature_count = generated.shape[-1]
+    if feature_names is None or len(feature_names) != feature_count:
+        feature_names = [f'feature_{index + 1:02d}' for index in range(feature_count)]
+    else:
+        feature_names = [str(name) for name in feature_names]
+
+    os.makedirs(output_dir, exist_ok=True)
+    normalized_npy = os.path.join(output_dir, 'generated_data_normalized.npy')
+    normalized_csv = os.path.join(output_dir, 'generated_data_normalized.csv')
+    np.save(normalized_npy, generated)
+    _write_generated_data_csv(normalized_csv, generated, feature_names)
+
+    saved_paths = [normalized_npy, normalized_csv]
+    if data_min is not None and data_max is not None:
+        data_min = np.asarray(data_min, dtype=np.float64)
+        data_max = np.asarray(data_max, dtype=np.float64)
+        if data_min.shape != (feature_count,) or data_max.shape != (feature_count,):
+            raise ValueError(
+                "Source min/max feature dimensions do not match generated data: "
+                f"min={data_min.shape}, max={data_max.shape}, "
+                f"generated_features={feature_count}."
+            )
+        generated_original_scale = (
+            generated.astype(np.float64)
+            * (data_max - data_min + 1e-7)
+            + data_min
+        )
+        original_npy = os.path.join(
+            output_dir,
+            'generated_data_original_scale.npy',
+        )
+        original_csv = os.path.join(
+            output_dir,
+            'generated_data_original_scale.csv',
+        )
+        np.save(original_npy, generated_original_scale)
+        _write_generated_data_csv(
+            original_csv,
+            generated_original_scale,
+            feature_names,
+        )
+        saved_paths.extend([original_npy, original_csv])
+
+    print(
+        f"Saved generated data with shape {generated.shape} to "
+        + ', '.join(saved_paths)
+    )
+    return saved_paths
 
 
 def plot_feature_comparison_curves(
@@ -262,6 +353,7 @@ def write_metrics_to_file(output_dir, metric_results):
         'ACF_Diff',
     ]
     embedding_metrics = ['FID_embedding', 'MMD_embedding']
+    correlation_metrics = ['Corr_MAE', 'Corr_RMSE', 'Corr_Matrix_R']
 
     def format_value(value):
         if isinstance(value, (int, np.integer)):
@@ -287,6 +379,14 @@ def write_metrics_to_file(output_dir, metric_results):
         for metric in embedding_metrics:
             if metric in metric_results:
                 f.write(f"{metric:<16} {format_value(metric_results[metric]):>12}\n")
+
+        if any(metric in metric_results for metric in correlation_metrics):
+            f.write("\nCorrelation Preservation\n")
+            f.write(f"{'Metric':<16} {'Value':>12}\n")
+            f.write(f"{'-' * 16} {'-' * 12}\n")
+            for metric in correlation_metrics:
+                if metric in metric_results:
+                    f.write(f"{metric:<16} {format_value(metric_results[metric]):>12}\n")
 
         if 'visualization_iteration' in metric_results:
             f.write("\nVisualization Selection\n")
@@ -320,6 +420,62 @@ def assert_finite_generated_data(generated_data, metric_iteration):
     )
 
 
+def generate_synthetic_array(model, synth_size, seq_len, generation_index=0):
+    """Generate and validate one synthetic batch as a dense 3D NumPy array."""
+    generated_data = model.gen_synth_data(synth_size)
+    generated_data = generated_data.cpu().detach().numpy()
+    assert_finite_generated_data(generated_data, generation_index)
+    if generated_data.ndim != 3 or generated_data.shape[0] != synth_size:
+        raise ValueError(
+            "Model generation must return shape [samples, seq_len, features], "
+            f"got {generated_data.shape}."
+        )
+    if generated_data.shape[1] < seq_len:
+        raise ValueError(
+            f"Generated sequence length {generated_data.shape[1]} is shorter "
+            f"than requested seq_len={seq_len}."
+        )
+    return np.asarray(generated_data[:, :seq_len, :], dtype=np.float32)
+
+
+def export_generated_artifacts(opt, generated_data, feature_names):
+    """Save one generated batch and its generated-only correlation heatmap."""
+    data_min, data_max = load_data_minmax(opt.data_dir, opt.data_name)
+    saved_paths = save_generated_data(
+        generated_data,
+        opt.output_dir,
+        feature_names,
+        data_min=data_min,
+        data_max=data_max,
+    )
+    generated_corr = plot_generated_correlation_heatmap(
+        generated_data,
+        opt.output_dir,
+        feature_names,
+    )
+    return saved_paths, generated_corr
+
+
+def generate(opt, ori_data):
+    """Load a trained checkpoint, generate one batch, and export artifacts."""
+    print('Start Generated-Data Export')
+    model = ltgan.LTGAN(opt, ori_data)
+    if not opt.load_checkpoint:
+        model.load_trained_networks()
+
+    synth_size = opt.synth_size if opt.synth_size != 0 else len(ori_data)
+    generated_data = generate_synthetic_array(
+        model,
+        synth_size,
+        opt.seq_len,
+        generation_index=0,
+    )
+    feature_names = load_feature_names(opt, generated_data.shape[2])
+    export_generated_artifacts(opt, generated_data, feature_names)
+    print('Finish Generated-Data Export')
+    return generated_data
+
+
 def test(opt, ori_data):
 
     print('Start Testing')
@@ -335,14 +491,13 @@ def test(opt, ori_data):
         synth_size = len(ori_data)
 
     def generate_synthetic_list(metric_iteration):
-        generated_data = model.gen_synth_data(synth_size)
-        generated_data = generated_data.cpu().detach().numpy()
-        assert_finite_generated_data(generated_data, metric_iteration)
-        gen_data = list()
-        for i in range(synth_size):
-            temp = generated_data[i, :opt.seq_len, :]
-            gen_data.append(temp)
-        return gen_data
+        generated_data = generate_synthetic_array(
+            model,
+            synth_size,
+            opt.seq_len,
+            generation_index=metric_iteration,
+        )
+        return list(generated_data)
 
     # Performance metrics
     metric_results = dict()
@@ -438,6 +593,28 @@ def test(opt, ori_data):
     else:
         print("Visualization uses the first generated batch because discriminative_score was not computed.")
     feature_names = load_feature_names(opt, real_data.shape[2])
+    print(
+        "Generated-data export and heatmap use metric generation iteration 0 "
+        "to avoid best-batch selection bias."
+    )
+    export_generated_artifacts(opt, gen_data, feature_names)
+    print(
+        "Correlation comparison uses metric generation iteration 0 "
+        "to avoid best-batch selection bias."
+    )
+    correlation_metrics = plot_correlation_comparison(
+        ori_data,
+        gen_data,
+        opt.output_dir,
+        feature_names,
+    )
+    metric_results.update(correlation_metrics)
+    print(
+        "Correlation preservation (off-diagonal) "
+        f"MAE/RMSE/matrix-r: {correlation_metrics['Corr_MAE']:.6f}/"
+        f"{correlation_metrics['Corr_RMSE']:.6f}/"
+        f"{correlation_metrics['Corr_Matrix_R']:.6f}"
+    )
     plot_feature_comparison_curves(
         ori_data,
         visualization_gen_data,

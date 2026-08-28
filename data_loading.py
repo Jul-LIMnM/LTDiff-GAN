@@ -72,6 +72,18 @@ def _load_csv_with_fallback_encodings(file_path, delimiter=",", skiprows=1):
     )
 
 
+def load_data_minmax(data_dir, data_name):
+    """Return per-variable source-data minima and maxima for inverse scaling."""
+    assert data_name in ['data', 'stock']
+    filename = 'stock_data.csv' if data_name == 'stock' else 'data.csv'
+    raw_data = _load_csv_with_fallback_encodings(os.path.join(data_dir, filename))
+    if raw_data.ndim != 2 or raw_data.shape[0] == 0:
+        raise ValueError(
+            f"Source data must be a non-empty 2D table, got {raw_data.shape}."
+        )
+    return np.min(raw_data, axis=0), np.max(raw_data, axis=0)
+
+
 def real_data_loading(data_dir, data_name, seq_len):
     """Load and preprocess real-world datasets.
     Args:
