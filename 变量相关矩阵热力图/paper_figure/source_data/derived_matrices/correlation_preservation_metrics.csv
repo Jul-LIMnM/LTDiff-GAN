@@ -1,8 +1,0 @@
-﻿method,rank_by_corr_mae,corr_mae,corr_rmse,matrix_r,generated_windows,sequence_length,flattened_observations,metric_scope
-TimeGAN,5,0.1365460579,0.1795776440,0.8748875323,83,8,664,off-diagonal Pearson correlations; one saved generated batch
-TimeVAE,7,0.2602704785,0.3058143101,0.8322645183,74,8,592,off-diagonal Pearson correlations; one saved generated batch
-TimeLDM,2,0.0922460004,0.1174954893,0.9380909949,83,8,664,off-diagonal Pearson correlations; one saved generated batch
-TransFusion,4,0.1119470305,0.1429134132,0.9136682860,83,8,664,off-diagonal Pearson correlations; one saved generated batch
-Diffusion-TS,6,0.1441847248,0.1734199494,0.9142220874,83,8,664,off-diagonal Pearson correlations; one saved generated batch
-DiM-TS,3,0.0970275461,0.1240611138,0.9328593880,11,8,90,off-diagonal Pearson correlations; one saved generated batch
-LTDiff-GAN,1,0.0726675340,0.0933539603,0.9577516900,83,8,664,off-diagonal Pearson correlations; one saved generated batch
